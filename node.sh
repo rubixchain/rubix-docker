@@ -10,6 +10,7 @@
 #   ./node.sh logs 2              # follow a node's logs
 #   ./node.sh down 3              # stop one node (data + .env.node3 are kept)
 #   ./node.sh down 3 --wipe       # stop AND delete ./data/node3 + .env.node3
+#   ./node.sh build 1             # build the node's image only; running containers are untouched
 #   ./node.sh ls                  # list running node stacks
 #
 # Override any default for a node with the same flags as run.sh, e.g.:
@@ -29,9 +30,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 cmd="${1:-}"
 case "$cmd" in
   ls) docker compose ls; exit 0;;
-  up|down|logs|status) ;;
+  up|down|logs|status|build) ;;
   *)
-    echo "usage: ./node.sh <up|down|logs|status|ls> [index] [flags]   (index defaults to 1)"
+    echo "usage: ./node.sh <up|down|logs|status|build|ls> [index] [flags]   (index defaults to 1)"
     echo "  --wipe              (with down) also delete ./data/nodeN and .env.nodeN"
     echo "  --branch <branch>   build from a git branch instead of a release binary"
     echo "  --rebuild           re-clone the branch (picks up new commits on it)"
@@ -129,6 +130,11 @@ if [ "$cmd" = down ]; then
   else
     echo "node '$name' stopped (data kept under ./data/${name}, config kept in $ENVF)."
   fi
+  exit 0
+fi
+if [ "$cmd" = build ]; then
+  [ -f "$ENVF" ] || { echo "node $idx isn't set up yet (run ./node.sh up $idx)."; exit 1; }
+  compose build rubix
   exit 0
 fi
 [ "$cmd" = logs ] && { compose logs -f rubix; exit 0; }

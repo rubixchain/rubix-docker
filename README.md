@@ -252,6 +252,19 @@ node fails to build the rest still proceed.
 To build from a fork or a different main package path, override the `BUILD_REPO` /
 `BUILD_PKG` / `GO_VERSION` build args in `Dockerfile.branch`.
 
+### If an update fails with a Docker cache error
+
+Errors such as `snapshot ... does not exist`, `missing parent ... bucket: not found` or
+`blob not found` mean Docker's own cache is damaged, not your node. Run:
+
+```bash
+./fresh_start.sh
+```
+
+It repairs the Postgres image, clears the build cache, rebuilds, and recreates every node
+that already exists here. Nodes are stopped only once the build has worked, and their data
+and ports are kept. Branch-built nodes get the latest commits on their branch.
+
 ## 7. Ports to open
 
 Numbers below are for **node 1**; node *N* shifts each by *N-1*.
@@ -354,6 +367,7 @@ run.sh stop.sh status.sh    # shortcuts for node.sh up / down / status
 start_nodes.sh       # bring up a fleet (default 10 nodes, API 8000-8009)
 kill_nodes.sh        # stop the fleet (--wipe to delete data + env files)
 update.sh            # check for + apply a new release (--all for every node)
+fresh_start.sh       # reset Docker's build cache, rebuild, recreate every node (data kept)
 common.sh            # shared helpers (latest-release lookup, env file readers)
 TROUBLESHOOTING.md   # runbook: restarts vs rebuilds, reading crashes, branch/commit checks
 create_dids.sh       # create a DID per node          -> did_results.json
